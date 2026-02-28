@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atomic Reactions - SciSpark</title>
+  <meta name="description" content="Explore nuclear fusion and fission with interactive atomic models and animations.">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --primary: #6366f1;
+      --violet: #8b5cf6;
+      --violet-dark: #7c3aed;
+      --orange: #f97316;
+      --cyan: #06b6d4;
+      --background: #0f0f23;
+      --surface: #1a1a2e;
+      --surface-light: #252542;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #2d2d4a;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--background);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+
+    /* Navbar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(15, 15, 35, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .mobile-menu-btn { display: block; }
+      .nav-links.active {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 70px;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        padding: 1rem;
+      }
+    }
+
+    /* Page Header */
+    .page-header {
+      padding: 120px 0 60px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.1) 0%, transparent 100%);
+    }
+
+    .page-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      font-size: 0.875rem;
+      color: var(--violet);
+      margin-bottom: 1rem;
+    }
+
+    .page-header h1 { font-size: 3rem; margin-bottom: 1rem; }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Atomic Model Section */
+.atomic-section {
+  padding: 4rem 0;
+}
+
+.atomic-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 2rem;
+  text-align: center;
+}
+
+.atomic-container h2 { margin-bottom: 0.5rem; }
+.atomic-container > p { color: var(--text-muted); margin-bottom: 2rem; }
+
+.atom-display {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 3rem;
+}
+
+.atom {
+  position: relative;
+  width: 260px;
+  height: 260px;
+}
+
+/* Nucleus */
+.nucleus {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70px;
+  height: 70px;
+  background: linear-gradient(135deg, var(--orange), #dc2626);
+  border-radius: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px;
+  box-shadow: 0 0 30px rgba(249, 115, 22, 0.5);
+  z-index: 10;
+}
+
+.proton, .neutron {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.proton { background: #ef4444; }
+.neutron { background: #6b7280; }
+
+/* Orbits */
+.orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(139, 92, 246, 0.4);
+  border-radius: 50%;
+}
+
+.orbit-1 { width: 120px; height: 120px; }
+.orbit-2 { width: 170px; height: 170px; }
+.orbit-3 { width: 220px; height: 220px; }
+
+/* Electrons – perfectly centered + orbiting */
+.electron {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  background: var(--cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--cyan);
+  transform: translate(-50%, -50%);
+}
+
+/* Orbit Animations */
+.orbit-1 .electron {
+  animation: orbit1 2.2s linear infinite;
+  transform-origin: 60px center;
+}
+
+.orbit-2 .electron {
+  animation: orbit2 3s linear infinite;
+  transform-origin: 85px center;
+}
+
+.orbit-3 .electron {
+  animation: orbit3 4s linear infinite;
+  transform-origin: 110px center;
+}
+
+/* Keyframes — rotate around center perfectly */
+@keyframes orbit1 {
+  from { transform: translate(-50%, -50%) rotate(0deg) translateX(60px) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg) translateX(60px) rotate(-360deg); }
+}
+
+@keyframes orbit2 {
+  from { transform: translate(-50%, -50%) rotate(0deg) translateX(85px) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg) translateX(85px) rotate(-360deg); }
+}
+
+@keyframes orbit3 {
+  from { transform: translate(-50%, -50%) rotate(0deg) translateX(110px) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg) translateX(110px) rotate(-360deg); }
+}
+
+    /* Legend */
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .legend-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+    }
+
+    .legend-dot.proton { background: #ef4444; }
+    .legend-dot.neutron { background: #6b7280; }
+    .legend-dot.electron { background: var(--cyan); }
+
+    /* Reaction Section */
+    .reaction-section {
+      padding: 4rem 0;
+    }
+
+    .reaction-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2rem;
+    }
+
+    .reaction-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .reaction-header h2 { margin: 0; }
+
+    /* Toggle Switch */
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--surface-light);
+      padding: 0.5rem;
+      border-radius: 12px;
+    }
+
+    .toggle-label {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .toggle-label.active {
+      background: var(--violet);
+      color: white;
+    }
+
+    /* Animation Area */
+    .reaction-area {
+      background: linear-gradient(180deg, #1a1a2e 0%, #0f0f23 100%);
+      border-radius: 16px;
+      height: 300px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .reaction-atoms {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .mini-atom {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--violet), var(--violet-dark));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+      transition: all 0.5s ease;
+    }
+
+    .result-atom {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, var(--orange), #dc2626);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      box-shadow: 0 0 40px rgba(249, 115, 22, 0.6);
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.5s ease;
+    }
+
+    .energy-burst {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.8) 0%, transparent 70%);
+      border-radius: 50%;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.3s ease;
+    }
+
+    /* Fusion Animation */
+    .fusion-mode .mini-atom:first-child {
+      animation: moveRight 2s ease-in-out infinite;
+    }
+
+    .fusion-mode .mini-atom:last-child {
+      animation: moveLeft 2s ease-in-out infinite;
+    }
+
+    @keyframes moveRight {
+      0%, 100% { transform: translateX(-50px); }
+      50% { transform: translateX(0); }
+    }
+
+    @keyframes moveLeft {
+      0%, 100% { transform: translateX(50px); }
+      50% { transform: translateX(0); }
+    }
+
+    /* Fission state */
+    .fission-mode .mini-atom:first-child {
+      animation: splitLeft 2s ease-in-out infinite;
+    }
+
+    .fission-mode .mini-atom:last-child {
+      animation: splitRight 2s ease-in-out infinite;
+    }
+
+    @keyframes splitLeft {
+      0%, 40% { transform: translateX(30px); opacity: 1; }
+      50%, 100% { transform: translateX(-80px); opacity: 1; }
+    }
+
+    @keyframes splitRight {
+      0%, 40% { transform: translateX(-30px); opacity: 1; }
+      50%, 100% { transform: translateX(80px); opacity: 1; }
+    }
+
+    .fission-mode .result-atom {
+      animation: pulseSplit 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseSplit {
+      0%, 35% { opacity: 1; transform: scale(1); }
+      45%, 100% { opacity: 0; transform: scale(0.5); }
+    }
+
+    .fission-mode .energy-burst {
+      animation: burstFission 2s ease-in-out infinite;
+    }
+
+    @keyframes burstFission {
+      0%, 40% { opacity: 0; transform: scale(0); }
+      45% { opacity: 1; transform: scale(1.5); }
+      60%, 100% { opacity: 0; transform: scale(2); }
+    }
+
+    /* Fusion state result */
+    .fusion-mode .result-atom {
+      animation: pulseFusion 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseFusion {
+      0%, 45% { opacity: 0; transform: scale(0); }
+      55%, 90% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0); }
+    }
+
+    .fusion-mode .energy-burst {
+      animation: burstFusion 2s ease-in-out infinite;
+    }
+
+    @keyframes burstFusion {
+      0%, 40% { opacity: 0; transform: scale(0); }
+      50% { opacity: 1; transform: scale(1.2); }
+      70%, 100% { opacity: 0; transform: scale(2); }
+    }
+
+    /* Explanation */
+    .reaction-explanation {
+      background: var(--surface-light);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .reaction-explanation h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      color: var(--violet);
+    }
+
+    .reaction-explanation p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Comparison Section */
+    .comparison-section {
+      padding: 4rem 0;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .comparison-grid { grid-template-columns: 1fr; }
+    }
+
+    .comparison-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .comparison-card.fusion { border-top: 4px solid var(--cyan); }
+    .comparison-card.fission { border-top: 4px solid var(--orange); }
+
+    .comparison-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .comparison-card h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+
+    .comparison-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .comparison-list {
+      text-align: left;
+      list-style: none;
+    }
+
+    .comparison-list li {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .comparison-list li:last-child { border-bottom: none; }
+
+    .check { color: #22c55e; }
+
+    /* Element Builder Section */
+    .element-builder-section {
+      padding: 4rem 0;
+    }
+
+    .element-builder {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2rem;
+    }
+
+    .element-builder h2 { text-align: center; margin-bottom: 0.5rem; }
+    .element-builder > p { text-align: center; color: var(--text-muted); margin-bottom: 2rem; }
+
+    .builder-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .builder-content { grid-template-columns: 1fr; }
+    }
+
+    .builder-atom {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    .dynamic-atom {
+      position: relative;
+      width: 260px;
+      height: 260px;
+    }
+
+    .dynamic-nucleus {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      min-width: 50px;
+      min-height: 50px;
+      max-width: 80px;
+      max-height: 80px;
+      background: linear-gradient(135deg, var(--orange), #dc2626);
+      border-radius: 50%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px;
+      box-shadow: 0 0 30px rgba(249, 115, 22, 0.5);
+      z-index: 10;
+    }
+
+    .dynamic-orbit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border: 2px dashed rgba(139, 92, 246, 0.4);
+      border-radius: 50%;
+    }
+
+    .dynamic-orbit-1 { width: 120px; height: 120px; }
+    .dynamic-orbit-2 { width: 170px; height: 170px; }
+    .dynamic-orbit-3 { width: 220px; height: 220px; }
+    .dynamic-orbit-4 { width: 260px; height: 260px; }
+
+    .dynamic-electron {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      margin: -7px;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .builder-controls {
+      background: var(--surface-light);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .slider-group {
+      margin-bottom: 2rem;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .slider-header label {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .slider-value {
+      background: var(--violet);
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .electron-slider {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--border);
+      outline: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+
+    .electron-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--violet), var(--cyan));
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+      transition: transform 0.2s;
+    }
+
+    .electron-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .electron-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--violet), var(--cyan));
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+    }
+
+    .element-info {
+      background: var(--background);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .element-symbol {
+      font-size: 4rem;
+      font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+      background: linear-gradient(135deg, var(--violet), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+    }
+
+    .element-name {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0.5rem 0;
+    }
+
+    .element-details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .detail-box {
+      background: var(--surface-light);
+      padding: 0.75rem;
+      border-radius: 8px;
+    }
+
+    .detail-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-value {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--cyan);
+    }
+
+    .element-fact {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .element-fact strong {
+      color: var(--violet);
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      text-align: center;
+    }
+
+    .footer p { color: var(--text-muted); font-size: 0.875rem; }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">⚡</div>
+        <span>SciSpark</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="photosynthesis.html">Photosynthesis</a></li>
+        <li><a href="gravity.html">Gravity</a></li>
+        <li><a href="atomic-reactions.html" class="active">Atomic Reactions</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+      <button class="mobile-menu-btn" onclick="toggleMenu()">☰</button>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="container">
+      <div class="page-badge">⚛️ Nuclear Physics</div>
+      <h1>Atomic Reactions</h1>
+      <p>Dive into the subatomic world and discover the incredible power released when atoms combine or split apart.</p>
+    </div>
+  </header>
+
+  <!-- Atomic Model Section -->
+  <section class="atomic-section">
+    <div class="container">
+      <div class="atomic-container">
+        <h2>Interactive Atomic Model</h2>
+        <p>Explore the structure of an atom with protons, neutrons, and orbiting electrons</p>
+        
+        <div class="atom-display">
+          <div class="atom">
+            <div class="orbit orbit-3">
+              <div class="electron" style="animation-delay: 0s;"></div>
+              <div class="electron" style="animation-delay: -2s;"></div>
+            </div>
+            <div class="orbit orbit-2">
+              <div class="electron" style="animation-delay: 0s;"></div>
+              <div class="electron" style="animation-delay: -1.5s;"></div>
+            </div>
+            <div class="orbit orbit-1">
+              <div class="electron"></div>
+            </div>
+            <div class="nucleus">
+              <div class="proton"></div>
+              <div class="neutron"></div>
+              <div class="proton"></div>
+              <div class="neutron"></div>
+              <div class="proton"></div>
+              <div class="neutron"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-dot proton"></div>
+            <span>Proton (+)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot neutron"></div>
+            <span>Neutron (0)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot electron"></div>
+            <span>Electron (-)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Element Builder Section -->
+  <section class="element-builder-section">
+    <div class="container">
+      <div class="element-builder">
+        <h2>🔬 Build Your Own Atom</h2>
+        <p>Use the slider to add electrons and discover different elements!</p>
+        
+        <div class="builder-content">
+          <div class="builder-atom">
+            <div class="dynamic-atom" id="dynamicAtom">
+              <div class="dynamic-orbit dynamic-orbit-1" id="orbit1"></div>
+              <div class="dynamic-orbit dynamic-orbit-2" id="orbit2"></div>
+              <div class="dynamic-orbit dynamic-orbit-3" id="orbit3"></div>
+              <div class="dynamic-orbit dynamic-orbit-4" id="orbit4"></div>
+              <div class="dynamic-nucleus" id="dynamicNucleus"></div>
+            </div>
+          </div>
+          
+          <div class="builder-controls">
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="electronSlider">Number of Electrons</label>
+                <span class="slider-value" id="electronCount">1</span>
+              </div>
+              <input type="range" id="electronSlider" class="electron-slider" min="1" max="20" value="1">
+            </div>
+            
+            <div class="element-info">
+              <div class="element-symbol" id="elementSymbol">H</div>
+              <div class="element-name" id="elementName">Hydrogen</div>
+              <div class="element-details">
+                <div class="detail-box">
+                  <div class="detail-label">Atomic #</div>
+                  <div class="detail-value" id="atomicNumber">1</div>
+                </div>
+                <div class="detail-box">
+                  <div class="detail-label">Weight</div>
+                  <div class="detail-value" id="atomicWeight">1.008</div>
+                </div>
+                <div class="detail-box">
+                  <div class="detail-label">Electrons</div>
+                  <div class="detail-value" id="electronTotal">1</div>
+                </div>
+              </div>
+              <div class="element-fact" id="elementFact">
+                <strong>Fun Fact:</strong> Hydrogen is the most abundant element in the universe!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reaction Animation Section -->
+  <section class="reaction-section">
+    <div class="container">
+      <div class="reaction-container">
+        <div class="reaction-header">
+          <h2>Nuclear Reactions</h2>
+          <div class="toggle-container">
+            <span class="toggle-label active" id="fusionToggle" onclick="setMode('fusion')">Fusion</span>
+            <span class="toggle-label" id="fissionToggle" onclick="setMode('fission')">Fission</span>
+          </div>
+        </div>
+
+        <div class="reaction-area fusion-mode" id="reactionArea">
+          <div class="energy-burst"></div>
+          <div class="reaction-atoms">
+            <div class="mini-atom">⚛️</div>
+            <div class="result-atom">☀️</div>
+            <div class="mini-atom">⚛️</div>
+          </div>
+        </div>
+
+        <div class="reaction-explanation" id="reactionExplanation">
+          <h3>⚡ Nuclear Fusion</h3>
+          <p>Fusion occurs when two light atomic nuclei combine to form a heavier nucleus, releasing enormous amounts of energy. This is the process that powers the Sun and other stars. Hydrogen atoms fuse to create helium, releasing energy as light and heat.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison Section -->
+  <section class="comparison-section">
+    <div class="container">
+      <h2 style="text-align: center; margin-bottom: 2rem;">Fusion vs Fission</h2>
+      <div class="comparison-grid">
+        <div class="comparison-card fusion">
+          <div class="comparison-icon">🔥</div>
+          <h3>Nuclear Fusion</h3>
+          <p>Combining light atoms to form heavier ones</p>
+          <ul class="comparison-list">
+            <li><span class="check">✓</span> Powers the Sun and stars</li>
+            <li><span class="check">✓</span> Produces helium from hydrogen</li>
+            <li><span class="check">✓</span> Releases more energy per reaction</li>
+            <li><span class="check">✓</span> Less radioactive waste</li>
+            <li><span class="check">✓</span> Requires extreme temperatures</li>
+          </ul>
+        </div>
+        <div class="comparison-card fission">
+          <div class="comparison-icon">💥</div>
+          <h3>Nuclear Fission</h3>
+          <p>Splitting heavy atoms into lighter ones</p>
+          <ul class="comparison-list">
+            <li><span class="check">✓</span> Used in nuclear power plants</li>
+            <li><span class="check">✓</span> Splits uranium or plutonium</li>
+            <li><span class="check">✓</span> Easier to achieve than fusion</li>
+            <li><span class="check">✓</span> Creates radioactive byproducts</li>
+            <li><span class="check">✓</span> Chain reactions possible</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>© 2024 SciSpark. Making science fun for everyone.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('active');
+    }
+
+    // Element data for first 20 elements
+    const elements = [
+      { symbol: 'H', name: 'Hydrogen', weight: 1.008, fact: 'Hydrogen is the most abundant element in the universe, making up about 75% of all matter!' },
+      { symbol: 'He', name: 'Helium', weight: 4.003, fact: 'Helium is so light it can escape Earth\'s gravity and float into space!' },
+      { symbol: 'Li', name: 'Lithium', weight: 6.941, fact: 'Lithium is used in rechargeable batteries for phones and electric cars!' },
+      { symbol: 'Be', name: 'Beryllium', weight: 9.012, fact: 'Beryllium is used in X-ray machines because X-rays pass right through it!' },
+      { symbol: 'B', name: 'Boron', weight: 10.81, fact: 'Boron is found in borax, which was used as a laundry detergent for centuries!' },
+      { symbol: 'C', name: 'Carbon', weight: 12.01, fact: 'Carbon is the basis of all known life and can form more compounds than any other element!' },
+      { symbol: 'N', name: 'Nitrogen', weight: 14.01, fact: 'Nitrogen makes up 78% of Earth\'s atmosphere - you\'re breathing it right now!' },
+      { symbol: 'O', name: 'Oxygen', weight: 16.00, fact: 'Oxygen is the third most abundant element in the universe after hydrogen and helium!' },
+      { symbol: 'F', name: 'Fluorine', weight: 19.00, fact: 'Fluorine is the most reactive element and is added to toothpaste to prevent cavities!' },
+      { symbol: 'Ne', name: 'Neon', weight: 20.18, fact: 'Neon signs glow orange-red, but other colors come from different gases or coatings!' },
+      { symbol: 'Na', name: 'Sodium', weight: 22.99, fact: 'Sodium explodes when it touches water and is half of table salt (NaCl)!' },
+      { symbol: 'Mg', name: 'Magnesium', weight: 24.31, fact: 'Magnesium burns with a brilliant white light and is used in fireworks!' },
+      { symbol: 'Al', name: 'Aluminum', weight: 26.98, fact: 'Aluminum was once more valuable than gold - Napoleon III served guests on aluminum plates!' },
+      { symbol: 'Si', name: 'Silicon', weight: 28.09, fact: 'Silicon is the main component of computer chips and makes up 28% of Earth\'s crust!' },
+      { symbol: 'P', name: 'Phosphorus', weight: 30.97, fact: 'Phosphorus was discovered in 1669 from boiling urine - it glows in the dark!' },
+      { symbol: 'S', name: 'Sulfur', weight: 32.07, fact: 'Sulfur is called brimstone in the Bible and smells like rotten eggs!' },
+      { symbol: 'Cl', name: 'Chlorine', weight: 35.45, fact: 'Chlorine is used to purify drinking water and swimming pools worldwide!' },
+      { symbol: 'Ar', name: 'Argon', weight: 39.95, fact: 'Argon makes up about 1% of our atmosphere and is used in light bulbs!' },
+      { symbol: 'K', name: 'Potassium', weight: 39.10, fact: 'Potassium is essential for your heart - bananas are famous for containing it!' },
+      { symbol: 'Ca', name: 'Calcium', weight: 40.08, fact: 'Calcium makes up your bones and teeth, and is the 5th most abundant element on Earth!' }
+    ];
+
+    // Electron shell configuration (max electrons per shell: 2, 8, 8, 2 for first 20)
+    function getElectronShells(numElectrons) {
+      const shells = [0, 0, 0, 0];
+      let remaining = numElectrons;
+      
+      // First shell: max 2
+      shells[0] = Math.min(remaining, 2);
+      remaining -= shells[0];
+      
+      // Second shell: max 8
+      shells[1] = Math.min(remaining, 8);
+      remaining -= shells[1];
+      
+      // Third shell: max 8
+      shells[2] = Math.min(remaining, 8);
+      remaining -= shells[2];
+      
+      // Fourth shell: remaining
+      shells[3] = remaining;
+      
+      return shells;
+    }
+
+    // Create orbiting electron animation styles
+    function createElectronStyles(orbitIndex, electronIndex, totalInOrbit, orbitRadius) {
+      const angleOffset = (360 / totalInOrbit) * electronIndex;
+      const animDuration = 2 + orbitIndex * 0.8;
+      const delay = (animDuration / totalInOrbit) * electronIndex;
+      
+      return `
+        animation: orbit${orbitIndex + 1} ${animDuration}s linear infinite;
+        animation-delay: -${delay}s;
+      `;
+    }
+
+    // Update dynamic atom display
+    function updateAtom(numElectrons) {
+      const element = elements[numElectrons - 1];
+      const shells = getElectronShells(numElectrons);
+      const orbitRadii = [53, 78, 103, 123];
+      
+      // Update element info
+      document.getElementById('electronCount').textContent = numElectrons;
+      document.getElementById('elementSymbol').textContent = element.symbol;
+      document.getElementById('elementName').textContent = element.name;
+      document.getElementById('atomicNumber').textContent = numElectrons;
+      document.getElementById('atomicWeight').textContent = element.weight.toFixed(element.weight < 10 ? 3 : 2);
+      document.getElementById('electronTotal').textContent = numElectrons;
+      document.getElementById('elementFact').innerHTML = `<strong>Fun Fact:</strong> ${element.fact}`;
+      
+      // Update nucleus (protons + neutrons visualized)
+      const nucleus = document.getElementById('dynamicNucleus');
+      const numProtons = Math.min(numElectrons, 6);
+      const numNeutrons = Math.min(numElectrons, 6);
+      let nucleusHTML = '';
+      for (let i = 0; i < numProtons; i++) {
+        nucleusHTML += '<div class="proton"></div>';
+      }
+      for (let i = 0; i < numNeutrons; i++) {
+        nucleusHTML += '<div class="neutron"></div>';
+      }
+      nucleus.innerHTML = nucleusHTML;
+      
+      // Update orbits and electrons
+      for (let i = 0; i < 4; i++) {
+        const orbit = document.getElementById(`orbit${i + 1}`);
+        orbit.innerHTML = '';
+        
+        if (shells[i] > 0) {
+          orbit.style.display = 'block';
+          for (let j = 0; j < shells[i]; j++) {
+            const electron = document.createElement('div');
+            electron.className = 'dynamic-electron';
+            const angle = (360 / shells[i]) * j;
+            electron.style.cssText = `
+              transform: rotate(${angle}deg) translateX(${orbitRadii[i]}px);
+              animation: dynamicOrbit${i + 1} ${2 + i * 0.7}s linear infinite;
+              animation-delay: -${(2 + i * 0.7) / shells[i] * j}s;
+            `;
+            orbit.appendChild(electron);
+          }
+        } else {
+          orbit.style.display = 'none';
+        }
+      }
+    }
+
+    // Add dynamic orbit animations
+    const styleSheet = document.createElement('style');
+    styleSheet.textContent = `
+      @keyframes dynamicOrbit1 {
+        from { transform: rotate(0deg) translateX(53px); }
+        to { transform: rotate(360deg) translateX(53px); }
+      }
+      @keyframes dynamicOrbit2 {
+        from { transform: rotate(0deg) translateX(78px); }
+        to { transform: rotate(360deg) translateX(78px); }
+      }
+      @keyframes dynamicOrbit3 {
+        from { transform: rotate(0deg) translateX(103px); }
+        to { transform: rotate(360deg) translateX(103px); }
+      }
+      @keyframes dynamicOrbit4 {
+        from { transform: rotate(0deg) translateX(123px); }
+        to { transform: rotate(360deg) translateX(123px); }
+      }
+    `;
+    document.head.appendChild(styleSheet);
+
+    // Initialize slider
+    const electronSlider = document.getElementById('electronSlider');
+    electronSlider.addEventListener('input', (e) => {
+      updateAtom(parseInt(e.target.value));
+    });
+    
+    // Initialize with Hydrogen
+    updateAtom(1);
+
+    // Mode toggle
+    const reactionArea = document.getElementById('reactionArea');
+    const fusionToggle = document.getElementById('fusionToggle');
+    const fissionToggle = document.getElementById('fissionToggle');
+    const explanation = document.getElementById('reactionExplanation');
+
+    const explanations = {
+      fusion: {
+        title: '⚡ Nuclear Fusion',
+        text: 'Fusion occurs when two light atomic nuclei combine to form a heavier nucleus, releasing enormous amounts of energy. This is the process that powers the Sun and other stars. Hydrogen atoms fuse to create helium, releasing energy as light and heat.'
+      },
+      fission: {
+        title: '💥 Nuclear Fission',
+        text: 'Fission occurs when a heavy atomic nucleus splits into two or more smaller nuclei, releasing a tremendous amount of energy. This process is used in nuclear power plants and was discovered in 1938. Uranium-235 is commonly used as fuel.'
+      }
+    };
+
+    function setMode(mode) {
+      if (mode === 'fusion') {
+        reactionArea.classList.remove('fission-mode');
+        reactionArea.classList.add('fusion-mode');
+        fusionToggle.classList.add('active');
+        fissionToggle.classList.remove('active');
+      } else {
+        reactionArea.classList.remove('fusion-mode');
+        reactionArea.classList.add('fission-mode');
+        fissionToggle.classList.add('active');
+        fusionToggle.classList.remove('active');
+      }
+
+      explanation.innerHTML = `
+        <h3>${explanations[mode].title}</h3>
+        <p>${explanations[mode].text}</p>
+      `;
+    }
+  </script>
+</body>
+</html>
